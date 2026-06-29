@@ -1,0 +1,160 @@
+{
+  "name": "Pharmacy - Order Confirmation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pharmacy-order",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "15ee6494-f7fa-4f1f-bbc3-43a15d43864e",
+      "name": "Customer Order Received",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "fde57139-feda-4d9b-84b7-e066dab1b08f"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "customer-name",
+              "name": "customerName",
+              "value": "={{ $json.body.customerName }}",
+              "type": "string"
+            },
+            {
+              "id": "customer-phone",
+              "name": "customerPhone",
+              "value": "={{ $json.body.customerPhone }}",
+              "type": "string"
+            },
+            {
+              "id": "medicine-name",
+              "name": "medicineName",
+              "value": "={{ $json.body.medicineName }}",
+              "type": "string"
+            },
+            {
+              "id": "order-id",
+              "name": "orderId",
+              "value": "={{ $json.body.orderId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c3c41d47-8c85-48d5-9d57-d67ecd318fe3",
+      "name": "Extract Order Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ultramsg.com/YOUR_INSTANCE_ID/messages/chat",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "YOUR_ULTRAMSG_TOKEN"
+            },
+            {
+              "name": "to",
+              "value": "={{ $json.customerPhone }}"
+            },
+            {
+              "name": "body",
+              "value": "={{ \"Assalam o Alaikum \" + $json.customerName + \"! ✅ We have received your order for *\" + $json.medicineName + \"*. Order ID: #\" + $json.orderId + \". We will notify you as soon as it is ready for pickup. Thank you for choosing us! 🏥\" }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "efa94aa5-98fc-4274-b98b-7da380beb069",
+      "name": "Send WhatsApp Confirmation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"success\": true, \"message\": \"Order received and customer notified\" }",
+        "options": {}
+      },
+      "id": "f966eaa3-42eb-4ce6-b875-db6b3f68b1ee",
+      "name": "Send Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Customer Order Received": {
+      "main": [
+        [
+          {
+            "node": "Extract Order Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Order Data": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send WhatsApp Confirmation": {
+      "main": [
+        [
+          {
+            "node": "Send Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "40487315-5262-43a4-9778-c5cab541741c",
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "instanceId": "c3d6d7cb3dfb95784911bb478fff7fc7d3c57a9cc4dedc90a6c64107eeede45c"
+  },
+  "id": "uRJg8MLV86SesKkS",
+  "tags": []
+}
