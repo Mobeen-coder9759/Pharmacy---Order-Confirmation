@@ -1,0 +1,166 @@
+{
+  "name": "Pharmacy - Medicine Ready Notification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pharmacy-ready",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "e8d57df2-6950-42a0-9579-db9e09b402a1",
+      "name": "Medicine Ready",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "429478eb-2a07-48bd-a99c-226c549a6b55"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "customer-name",
+              "name": "customerName",
+              "value": "={{ $json.body.customerName }}",
+              "type": "string"
+            },
+            {
+              "id": "customer-phone",
+              "name": "customerPhone",
+              "value": "={{ $json.body.customerPhone }}",
+              "type": "string"
+            },
+            {
+              "id": "medicine-name",
+              "name": "medicineName",
+              "value": "={{ $json.body.medicineName }}",
+              "type": "string"
+            },
+            {
+              "id": "order-id",
+              "name": "orderId",
+              "value": "={{ $json.body.orderId }}",
+              "type": "string"
+            },
+            {
+              "id": "pharmacy-address",
+              "name": "pharmacyAddress",
+              "value": "={{ $json.body.pharmacyAddress }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8a38b070-7d14-4599-8bd3-bab71c18c125",
+      "name": "Extract Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ultramsg.com/YOUR_INSTANCE_ID/messages/chat",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "YOUR_ULTRAMSG_TOKEN"
+            },
+            {
+              "name": "to",
+              "value": "={{ $json.customerPhone }}"
+            },
+            {
+              "name": "body",
+              "value": "={{ \"🎉 Great news, \" + $json.customerName + \"! Your medicine *\" + $json.medicineName + \"* (Order #\" + $json.orderId + \") is ready for pickup!\\n\\n📍 Address: \" + $json.pharmacyAddress + \"\\n\\n⏰ Please collect within 24 hours. Thank you! 🏥\" }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "00b6be2a-2c74-4027-b50f-7cd40f5e0d45",
+      "name": "Send Ready Notification",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"success\": true, \"message\": \"Customer notified that medicine is ready\" }",
+        "options": {}
+      },
+      "id": "357de3ae-6979-4b90-b208-ed1ada5b2ea1",
+      "name": "Send Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Medicine Ready": {
+      "main": [
+        [
+          {
+            "node": "Extract Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Data": {
+      "main": [
+        [
+          {
+            "node": "Send Ready Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Ready Notification": {
+      "main": [
+        [
+          {
+            "node": "Send Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "c0405ae9-42d2-41ee-aa21-a3eeb3b15042",
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "instanceId": "c3d6d7cb3dfb95784911bb478fff7fc7d3c57a9cc4dedc90a6c64107eeede45c"
+  },
+  "id": "u4yH0jHpCDnHukr1",
+  "tags": []
+}
